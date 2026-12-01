@@ -33,7 +33,8 @@ test('someone very close straight ahead in a crowd still gets the real warning',
   const e = new AlertEngine(CONFIG, 'normal');
   const frames = Array.from({ length: 30 }, () => [person(1, 240, 1.0), person(2, 180, 3), person(3, 300, 3.5)]);
   const said = run(e, frames);
-  assert.ok(said.some((t) => t.startsWith('Person, ahead, very close')), JSON.stringify(said));
+  assert.ok(said.some((t) => t.startsWith('Person, ahead')), JSON.stringify(said)); // no distance words (1 Dec 2026)
+  assert.ok(!said.some((t) => t.startsWith('Busy ahead')), 'the single real warning, not the crowd line: ' + JSON.stringify(said));
 });
 
 test('very close straight ahead is spoken even when the per-minute budget is used up', () => {
@@ -41,7 +42,7 @@ test('very close straight ahead is spoken even when the per-minute budget is use
   e.spokenMin = Array.from({ length: 10 }, (_, i) => 500 + i); // budget already spent this minute
   e.spokenAt = [900, 950, 990];
   const said = run(e, Array.from({ length: 10 }, () => [person(1, 240, 1.0)]));
-  assert.ok(said.some((t) => t.startsWith('Person, ahead, very close')), JSON.stringify(said));
+  assert.ok(said.some((t) => t.startsWith('Person, ahead')), JSON.stringify(said));
 });
 
 test('two people are not a crowd: the old wording is unchanged', () => {

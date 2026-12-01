@@ -24,7 +24,7 @@ test('a pole has no distance and does not crash (old prototype crashed here)', (
   assert.equal(tracks[0].dist, null);
   const eng = new AlertEngine();
   const a = eng.next(tracks, W, H, 0);
-  assert.match(a.text, /^Pole, ahead, close/);
+  assert.match(a.text, /^Pole, ahead\./);
 });
 
 test('distance shrinks as box grows, and speed turns positive when approaching', () => {
@@ -59,12 +59,12 @@ function approachingCarTracks() {
   }];
 }
 
-test('approaching car is urgent (priority 0) with direction and distance', () => {
+test('approaching car is urgent (priority 0) with direction and no distance', () => {
   const eng = new AlertEngine();
   const a = eng.next(approachingCarTracks(), W, H, 1000);
   assert.equal(a.priority, 0);
   assert.equal(a.urgent, true);
-  assert.equal(a.text, 'Caution. Car approaching, right, about 9 metres.');
+  assert.equal(a.text, 'Caution. Car approaching, right.');
 });
 
 test('speed is not trusted until the vehicle has been tracked for a few frames', () => {
@@ -89,7 +89,7 @@ test('hazards outrank information, and information is silent while hazards are i
     { id: 2, cls: idx('person'), name: 'person', hits: 3, dist: 2.2, speed: 0, box: { x1: 150, y1: 100, x2: 210, y2: 300 } },
   ];
   const a = eng.next(tracks, W, H, 0);
-  assert.equal(a.text, 'Person, left, about 2 metres.');
+  assert.equal(a.text, 'Person, left.');
   // person now on cooldown; tactile paving must stay silent while a hazard is in view
   assert.equal(eng.next(tracks, W, H, 500), null);
 });
@@ -103,10 +103,10 @@ test('far people and signs say nothing', () => {
   assert.equal(eng.next(tracks, W, H, 0), null);
 });
 
-test('very close distance says "very close" not "about 1 metres"', () => {
+test('a very near person is still spoken, with the side only (no "very close")', () => {
   const eng = new AlertEngine();
   const t = [{ id: 1, cls: idx('person'), name: 'person', hits: 3, dist: 1.0, speed: 0, box: { x1: 280, y1: 50, x2: 360, y2: 450 } }];
-  assert.match(eng.next(t, W, H, 0).text, /^Person, ahead, very close\./);
+  assert.match(eng.next(t, W, H, 0).text, /^Person, ahead\./);
 });
 
 test('model class names from different datasets map to the same alert names', async () => {
@@ -126,7 +126,7 @@ test('stairs are a priority 1 hazard once low in the picture', () => {
   const t = [{ id: 1, cls: 4, name: 'stairs', hits: 2, dist: null, speed: null, box: { x1: 200, y1: 250, x2: 440, y2: 440 } }];
   const a = eng.next(t, W, H, 0);
   assert.equal(a.priority, 1);
-  assert.equal(a.text, 'Stairs, ahead, close.');
+  assert.equal(a.text, 'Stairs, ahead.');
   const far = [{ ...t[0], box: { x1: 200, y1: 120, x2: 440, y2: 180 } }];
   assert.equal(new AlertEngine().next(far, W, H, 0), null);
 });
@@ -134,7 +134,7 @@ test('stairs are a priority 1 hazard once low in the picture', () => {
 test('manhole only when close; buildings and roads are silent', () => {
   const eng = new AlertEngine();
   const near = [{ id: 1, cls: 11, name: 'manhole', hits: 2, dist: null, speed: null, box: { x1: 250, y1: 380, x2: 400, y2: 470 } }];
-  assert.equal(eng.next(near, W, H, 0).text, 'Manhole, ahead, close.');
+  assert.equal(eng.next(near, W, H, 0).text, 'Manhole, ahead.');
   const quiet = [
     { id: 2, cls: 1, name: 'building', hits: 2, dist: null, speed: null, box: { x1: 0, y1: 0, x2: 600, y2: 400 } },
     { id: 3, cls: 7, name: 'road', hits: 2, dist: null, speed: null, box: { x1: 0, y1: 300, x2: 640, y2: 480 } },

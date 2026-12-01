@@ -14,7 +14,7 @@ import { CameraWatch, frameStats, greyFromVideo } from './camcheck.js';
 import { warmModel } from './modelcache.js';
 import { CloudListener } from './cloudstt.js';
 import { DepthLane } from './depth.js';
-import { NoteStore, crossingAdvice } from './notes.js';
+import { NoteStore } from './notes.js';
 import { reverseLookup, describePlace, PlaceStore, normaliseName } from './places.js';
 import { BatteryWatch } from './battery.js';
 import { Speaker, stepRate, RATES } from './speech.js';
@@ -35,7 +35,7 @@ import { routeOutput, OUTPUT_MODES, OUTPUT_NAMES, outputText, NO_VIBRATE_TEXT } 
 import { MotionGate, MOTION_DENIED_TEXT, unlockAudio, WakeNotice, isIOS } from './platform.js';
 import { hazardCandidates } from './hazardalerts.js';
 import { rod4Confirm, rod4Candidates } from './rod4cues.js';
-import { floorDistance, pitchFromBeta, parseHeight, cameraHeightM, PitchCalibrator } from './floordist.js';
+import { floorDistance, pitchFromBeta, parseHeight, cameraHeightM, PitchCalibrator, alertDistanceRecord } from './floordist.js';
 
 const params = new URLSearchParams(location.search);
 // Listening: Google Cloud Speech-to-Text, tap to talk (default), or Chrome's own always-on recogniser (?stt=chrome, and the
@@ -100,8 +100,8 @@ const perf = new PerfMeter();
 const slowMode = new SlowMode();
 const walk = new WalkStats();
 const PERF_EVERY_MS = 30000;
-// Floor-based distance (Package F). ?dist=floor speaks it (not for vehicles: their warnings keep the measured box distance
-// and speed); without the flag it is only logged next to the box estimate for every alert.
+// Floor-based distance (Package F, experiment). ?dist=floor lets it feed the alert rules instead of the box estimate (not for vehicles).
+// Neither estimate is spoken any more (1 Dec 2026): both are unvalidated and are only logged, labelled as such, for every alert.
 const DIST_FLOOR = params.get('dist') === 'floor';
 const DEFAULT_HEIGHT_CM = 170;
 let lastBeta = null;
@@ -521,7 +521,7 @@ async function loop() {
       logEvent('alert', `${alert.priority}|${alert.text}`);
       walk.alert(alert.text, alert.priority);
       const at = tracks.find((x) => x.id === alert.trackId);
-      if (at) logEvent('alert-dist', JSON.stringify({ text: alert.text, name: at.name, box: at.dist == null ? null : +at.dist.toFixed(2), floor: (() => { const f = floorFor(at, height); return f == null ? null : +f.toFixed(2); })(), used: DIST_FLOOR && !VEHICLES.has(at.name) ? 'floor' : 'box', pitch: pitchFromBeta(lastBeta) }));
+      if (at) logEvent('alert-dist', JSON.stringify(alertDistanceRecord({ text: alert.text, name: at.name, box: at.dist, floor: floorFor(at, height), used: DIST_FLOOR && !VEHICLES.has(at.name) ? 'floor' : 'box', pitch: pitchFromBeta(lastBeta) })));
       state.lastAlertText = alert.text;
       state.lastAlert = alert;
     }
@@ -1215,7 +1215,7 @@ function handleTranscript(text) {
     case 'nearby': nearbyNow(cmd.arg || null); break;
     case 'whereami': whereAmI(); break;
     case 'save': savePlace(cmd.arg); break;
-    case 'cross': say(state.running && state.scene ? crossingAdvice(state.scene.tracks) : CROSSING_TEXT, 'status'); break; // never a colour, never "safe"
+    case 'cross': say(CROSSING_TEXT, 'status'); break; // a fixed sentence: never a colour, never "safe", and nothing from the camera tracks (1 Dec 2026)
     case 'limits': say(LIMITS_TEXT, 'status'); state.lastSpoken = LIMITS_TEXT; break;
     case 'calibrate': calibrate(); break;
     case 'privacy': say(PRIVACY_TEXT, 'status'); state.lastSpoken = PRIVACY_TEXT; break;

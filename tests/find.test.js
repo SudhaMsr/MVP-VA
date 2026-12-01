@@ -22,7 +22,7 @@ test("the walker's words are understood", () => {
 
 test('found: nearest one, with side and distance', () => {
   const tracks = [t('bench', 20, 6), t('bench', 500, 3), t('person', 300, 2)];
-  assert.equal(findObject(tracks, 'bench', W), 'Yes. A bench, on your right, about 3 metres.');
+  assert.equal(findObject(tracks, 'bench', W), 'Yes. A bench, on your right.');
   assert.equal(findObject([t('stairs', 300, null)], 'steps', W), 'Yes. Stairs, straight ahead.');
 });
 

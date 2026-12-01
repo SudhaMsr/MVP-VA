@@ -21,13 +21,3 @@ export class NoteStore {
   }
   clear() { this.mem = []; try { if (this.storage) this.storage.removeItem(this.key); } catch (_) { /* ignore */ } }
 }
-
-// "Can I cross?" / "Is the light green?" Honest and cautious. The app cannot reliably read traffic signals, so it never
-// reports a colour here and never says it is safe (Package A, 7 Nov). A close vehicle is still mentioned first.
-import { CROSSING_TEXT } from './safetext.js';
-const MOVING = new Set(['car', 'truck', 'bus', 'motorcycle', 'bicycle', 'tricycle']);
-export function crossingAdvice(tracks) {
-  const seen = (tracks || []).filter((t) => (t.hits ?? 2) >= 2);
-  const vehicle = seen.find((t) => MOVING.has(t.name) && (t.dist == null || t.dist < 12));
-  return vehicle ? `A vehicle is close. Wait. ${CROSSING_TEXT}` : CROSSING_TEXT;
-}

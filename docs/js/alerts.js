@@ -1,7 +1,6 @@
 // Turns tracked objects into at most one short spoken alert per call.
 // Priority 0 = urgent (interrupts), 1-2 = hazards, 3-4 = information (only when nothing else is in view).
 import { CONFIG } from './config.js';
-import { nearDistance } from './units.js';
 import { FreeSpace } from './freespace.js';
 
 export const VEHICLES = new Set(['car', 'truck', 'bus', 'motorcycle', 'tricycle']);
@@ -35,7 +34,10 @@ export function inCorridor(box, frameW, frameH, cor = CONFIG.corridor) {
   return box.x2 / frameW >= 0.5 - half && box.x1 / frameW <= 0.5 + half;
 }
 
-function metres(d) { return nearDistance(d); } // metres or steps, as the walker chose
+// No spoken alert from the camera picture names a distance, a number of steps, or a proximity word such as "close" (1 Dec 2026,
+// product owner's decision): the box-size and floor estimates are not validated (see ARCHITECTURE.md, section 5). Alerts give the side
+// and, where the walking corridor supports it, the walking path. The estimates stay in the alert objects (d, sp) for the decision
+// rules and for the developer log, where they are labelled unvalidated.
 
 export const LEVELS = ['quiet', 'normal', 'detailed'];
 
@@ -96,34 +98,33 @@ export class AlertEngine {
           passing = Math.abs(tr.lat - ego) > (c.passLateralPerSec ?? 0.25);
         }
         if (approaching && d < maxD) {
-          out.push({ key: `${name}:${dir}:u`, text: `Caution. ${LABEL[name]} approaching, ${dir}, ${metres(d)}.`, priority: 0 });
+          out.push({ key: `${name}:${dir}:u`, text: `Caution. ${LABEL[name]} approaching, ${dir}.`, priority: 0 });
         } else if (passing) {
           out.push({ key: `${name}:pass`, text: dir === 'ahead' ? `${LABEL[name]} passing ahead.` : `${LABEL[name]} passing, ${dir}.`, priority: 1 });
         } else if ((c.parkedAheadMetres ?? 0) > 0 && inPathNow && d < c.parkedAheadMetres && tr.hits >= (c.parkedMinHits ?? 6)) {
           // Parked in the walker's path (often across a pavement: RNIB's top barrier, 82%). Say it early enough to plan,
           // say that it is parked, and say it once: no reminders, no repeat as the walker gets closer.
-          out.push({ key: `${name}:parked`, text: `Parked ${LABEL[name].toLowerCase()} ${dir === 'ahead' ? 'ahead' : `on your ${dir}`}, ${metres(d)}.`, priority: 1, once: true, parked: true });
+          out.push({ key: `${name}:parked`, text: `Parked ${LABEL[name].toLowerCase()} ${dir === 'ahead' ? 'ahead' : `on your ${dir}`}.`, priority: 1, once: true, parked: true });
         }
       } else if (name === 'person') {
         if (d != null && d < c.personNearMetres) {
-          out.push({ key: `person:${dir}`, text: `Person, ${dir}, ${metres(d)}.`, priority: 2 });
+          out.push({ key: `person:${dir}`, text: `Person, ${dir}.`, priority: 2 });
         }
       } else if (name === 'dog') {
         if (d != null && d < c.dogNearMetres) {
-          out.push({ key: `dog:${dir}`, text: `Dog, ${dir}, ${metres(d)}.`, priority: 2 });
+          out.push({ key: `dog:${dir}`, text: `Dog, ${dir}.`, priority: 2 });
         }
       } else if (name === 'stairs') {
         // A fall hazard: announce as soon as it is in the lower half of the picture.
         if (bottom > 0.5) {
-          const near = bottom > 0.8 ? ', close' : '';
-          out.push({ key: `stairs:${dir}`, text: `Stairs, ${dir}${near}.`, priority: 1 });
+          out.push({ key: `stairs:${dir}`, text: `Stairs, ${dir}.`, priority: 1 });
         }
       } else if (name === 'manhole') {
-        if (bottom > 0.7) out.push({ key: `manhole:${dir}`, text: `Manhole, ${dir}, close.`, priority: 2 });
+        if (bottom > 0.7) out.push({ key: `manhole:${dir}`, text: `Manhole, ${dir}.`, priority: 2 });
       } else if (STATIC_OBSTACLES[name]) {
         if (hFrac > c.staticNearFraction || bottom > 0.9) {
           const pr = STATIC_PRIORITY[name] ?? 2;
-          out.push({ key: `${name}:${dir}`, text: `${STATIC_OBSTACLES[name]}, ${dir}, close.`, priority: pr });
+          out.push({ key: `${name}:${dir}`, text: `${STATIC_OBSTACLES[name]}, ${dir}.`, priority: pr });
         }
       } else if (name === 'red_light') {
         out.push({ key: `red:${dir}`, text: `Red light, ${dir}.`, priority: 1 });
@@ -135,7 +136,7 @@ export class AlertEngine {
       } else if (name === 'blind_road') {
         out.push({ key: `tactile:${dir}`, text: `Tactile paving, ${dir}.`, priority: 4 });
       } else if (name === 'fire_hydrant' && hFrac > c.staticNearFraction) {
-        out.push({ key: `hydrant:${dir}`, text: `Hydrant, ${dir}, close.`, priority: 4 });
+        out.push({ key: `hydrant:${dir}`, text: `Hydrant, ${dir}.`, priority: 4 });
       }
       // 'sign', 'building' and 'road' are ignored on purpose: we cannot read it yet, so announcing it is just noise.
       const kind = STATIC_OBSTACLES[name] || name === 'manhole' || name === 'fire_hydrant' || name === 'blind_road' ? 'static'
@@ -176,7 +177,7 @@ export class AlertEngine {
       const nearest = Math.min(...nearPeople.map((t) => t.dist));
       cands = cands.filter((a) => !a.key.startsWith('person:') || a.closeAhead);
       if (!cands.some((a) => a.key.startsWith('person:'))) {
-        cands.push({ key: 'crowd', text: 'Busy ahead, people close.', priority: 2, kind: 'moving', dir: 'ahead', d: nearest, inPath: true, crowd: true, once: true, count: nearPeople.length });
+        cands.push({ key: 'crowd', text: 'Busy ahead, several people.', priority: 2, kind: 'moving', dir: 'ahead', d: nearest, inPath: true, crowd: true, once: true, count: nearPeople.length });
       }
     }
     const clear = this.free.peekClear();

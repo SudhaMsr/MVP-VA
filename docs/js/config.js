@@ -186,7 +186,7 @@ export const CONFIG = {
   ttsVoice: 'en-GB-Neural2-C', // Google Cloud Text-to-Speech voice (cloudtts.js); the phone's voice is the fallback
 
   // Floor-based distance (Package F): camera's vertical field of view (degrees, portrait) for the ground geometry in
-  // floordist.js. Calibrate per phone. Used for speech only with ?dist=floor; always logged next to the box estimate.
+  // floordist.js. Calibrate per phone. Never spoken (unvalidated); ?dist=floor lets it feed the alert rules; always logged next to the box estimate.
   floor: { vfovDeg: 60, edgeMargin: 0.02, minAngleDeg: 2, heightShare: 0.72 },
 
   speakWatchClasses: false, // Step C: WATCH_CLASSES are logged only. Turn on only after a Poco test shows no false alarms.

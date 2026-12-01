@@ -12,7 +12,7 @@ GitHub Pages from `/docs`. ES modules live in `docs/js`, ONNX models in `docs/mo
 - Every behaviour change needs tests. `npm test` must pass before any commit.
 - After changing any file in `docs/js`, run `python3 tools/stamp.py` so `docs/index.html` gets the new version stamp
   (a test fails otherwise).
-- Spoken text: short, plain British English, distances in steps by default.
+- Spoken text: short, plain British English. Alerts from the camera never say a distance, a number of steps, a speed or a proximity word such as "close" (the estimates are not validated; product owner's decision, 1 Dec 2026). Route and place distances from map data are in steps by default.
 - Work on a branch per task and open a PR to main. Never push to main directly. Never force-push.
 - Never commit secrets, service-account files, or new API keys. The Google key in `docs/js/config.js` is intentionally
   public and restricted in Google Cloud; do not move or rotate it.

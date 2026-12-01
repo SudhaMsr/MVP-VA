@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { NoteStore, crossingAdvice } from '../docs/js/notes.js';
+import { NoteStore } from '../docs/js/notes.js';
+import { CROSSING_TEXT } from '../docs/js/safetext.js';
 import { parseCommand } from '../docs/js/commands.js';
 const mem = () => { const m = {}; return { getItem: (k) => m[k] ?? null, setItem: (k, v) => { m[k] = v; }, removeItem: (k) => { delete m[k]; } }; };
 test('notes: add, find newest first, list', () => {
@@ -10,14 +11,9 @@ test('notes: add, find newest first, list', () => {
   assert.equal(n.find('passport').length, 0);
   assert.equal(n.list().length, 2); assert.equal(n.add('  '), null);
 });
-test('crossing advice never reads a signal colour and never says safe (Package A)', () => {
-  const t = (name, dist) => ({ name, hits: 3, dist });
-  const line = "Crossing ahead. I can't read the traffic signal. Listen for traffic before you cross.";
-  assert.equal(crossingAdvice([]), line);
-  assert.equal(crossingAdvice([t('green_light')]), line, 'a green light seen by the model is not reported');
-  assert.equal(crossingAdvice([t('red_light')]), line);
-  assert.equal(crossingAdvice([t('green_light'), t('car', 5)]), `A vehicle is close. Wait. ${line}`);
-  for (const x of [[], [t('green_light')], [t('car', 5)]]) assert.ok(!/safe|green/i.test(crossingAdvice(x)));
+test('the crossing answer is one fixed sentence: no colour, no "safe", no wait, no number (Package A, 1 Dec 2026)', () => {
+  assert.equal(CROSSING_TEXT, "Crossing ahead. I can't read the traffic signal. Listen for traffic before you cross.");
+  assert.ok(!/safe|green|wait|close|\d/i.test(CROSSING_TEXT.replace('Listen for traffic before you cross.', '')));
 });
 test('commands for notes and crossing', () => {
   assert.equal(parseCommand('can I cross').type, 'cross');

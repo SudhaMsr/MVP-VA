@@ -57,7 +57,7 @@ test('passing needs a few sightings, so a one-frame glitch stays quiet', () => {
 
 test('a parked car in the path is mentioned at about 5 m, as parked, with the clearer side', () => {
   const a = new AlertEngine(CONFIG, 'quiet').next([car(AHEAD, { dist: 4 })], W, H, 0);
-  assert.match(a.text, /^Parked car ahead, about 4 metres\./);
+  assert.match(a.text, /^Parked car ahead\./);
   assert.equal(a.urgent, false);
   assert.equal(new AlertEngine(CONFIG, 'quiet').next([car(AHEAD, { dist: 6 })], W, H, 0), null, 'further than 5 m: not yet');
 });
@@ -71,7 +71,7 @@ test('said once: not again as the walker gets closer, and no 30 s reminder', () 
 test('no way round on the pavement: warn that the walker may have to step into the road', () => {
   const wide = { x1: 10, y1: 200, x2: 630, y2: 470 };
   const a = new AlertEngine(CONFIG, 'quiet').next([car(wide, { dist: 2 })], W, H, 0);
-  assert.match(a.text, /^Parked car ahead, about 2 metres\. It is blocking the path\. Take care if you step into the road\.$/);
+  assert.match(a.text, /^Parked car ahead\. It is blocking the path\. Take care if you step into the road\.$/);
 });
 
 test('a parked car at the kerb, out of the path, stays silent; the rule can be switched off', () => {
