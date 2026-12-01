@@ -1,0 +1,27 @@
+# NOT DEPLOYED. Preparation only. No secrets belong in this file.
+# Secrets are set one at a time with `wrangler secret put NAME` after you approve deployment:
+#   GOOGLE_API_KEY  (the NEW server-side key, restricted to the five APIs)
+#   TOKEN_SECRET    (random, 32+ bytes)
+#   ADMIN_TOKEN     (random, for GET /v1/usage)
+#   IP_SALT         (random, so stored counters never hold raw addresses)
+name = "vision-assist-proxy"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+workers_dev = true   # free https://vision-assist-proxy.<your-subdomain>.workers.dev, no DNS change, no custom domain
+
+[vars]
+ALLOWED_ORIGINS = "https://sudhamsr.github.io"
+# DISABLED_OPS = "vision"     # switch an operation off without redeploying code
+# KILL = "1"                  # switch everything off
+
+[[durable_objects.bindings]]
+name = "COUNTERS"
+class_name = "Counters"
+
+# SQLite-backed Durable Object: the only kind available on the Workers Free plan.
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Counters"]
+
+[observability]
+enabled = true   # Workers Logs: free allowance, 3-day retention. Logs hold no text, audio, images or locations.
