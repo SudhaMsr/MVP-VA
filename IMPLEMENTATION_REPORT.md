@@ -6,7 +6,7 @@ that was not measured is written "not measured".
 
 ## Baseline
 
-- Tests: **366 passing** (`npm test`, 1 Dec 2026), plus one Python test (`tests/test_fetch_openimages.py`). This is the floor; any
+- Tests: **366 passing** on `main` at the start (`npm test`, 1 Dec 2026), plus one Python test (`tests/test_fetch_openimages.py`); 374 on PR #56. This is the floor; any
   change that lowers it is rejected.
 - App: browser-only, on-device, three detector lanes (see `ARCHITECTURE.md`, section 2).
 - Models in the app: `best320` (fast), `rod2_416` (slow), `coco320`, `hazard320` (off by default), `rod4_416` (`?slow=rod4`, test only).
@@ -18,6 +18,14 @@ that was not measured is written "not measured".
 See the table at the end of `ARCHITECTURE.md`.
 
 ## Log
+
+### 1 Dec 2026: spoken distances removed (PR #56, branch `fix/no-spoken-distance`, not merged yet)
+
+- **Done:** camera alerts, "why did you say that?" and "what is in front of me" no longer say a distance, steps, a speed or "close". The estimates stay in the alert objects and in the developer log (`alertDistanceRecord`, `validated: false`). Route and place distances are unchanged.
+- **Tests:** 366 before, **374 pass, 0 fail** after. 14 older tests changed only in their expected wording (same alerts, same priorities and keys). 8 new tests in `tests/no_spoken_distance.test.js` (over 1,000 generated alerts in three unit settings, the same through the explanation, decisions unchanged, log labelling, a guard against the helpers returning). Version stamp 8f9c51e.
+- **Measurements:** none (wording change only). Not tried on a phone.
+- **Known issues, still open:** the vehicle, person and free-space rules still decide using the unvalidated estimates; "No clear way. Stop." is driven by one; "what is in front of me" orders nearest first by the estimate. Decisions needed: `ARCHITECTURE.md`, section 7.
+- **Remaining:** phase 1 onwards, in order.
 
 ### 1 Dec 2026: direction approved; criteria and plan committed
 
