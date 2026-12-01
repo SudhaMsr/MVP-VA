@@ -16,8 +16,15 @@ test('crossing advice never reads a signal colour and never says safe (Package A
   assert.equal(crossingAdvice([]), line);
   assert.equal(crossingAdvice([t('green_light')]), line, 'a green light seen by the model is not reported');
   assert.equal(crossingAdvice([t('red_light')]), line);
-  assert.equal(crossingAdvice([t('green_light'), t('car', 5)]), `A vehicle is close. Wait. ${line}`);
-  for (const x of [[], [t('green_light')], [t('car', 5)]]) assert.ok(!/safe|green/i.test(crossingAdvice(x)));
+  // 1 Dec 2026: the "A vehicle is close. Wait." line is gone (it used an unvalidated 12 m estimate and was a crossing
+  // instruction). Vehicles in view, at any estimated distance or with none, no longer change the answer.
+  for (const d of [0.5, 5, 11.9, 12, 30, null]) assert.equal(crossingAdvice([t('car', d)]), line);
+  assert.equal(crossingAdvice([t('green_light'), t('car', 5), t('bus', 3), t('bicycle', 2)]), line);
+  assert.equal(crossingAdvice(undefined), line);
+  for (const x of [[], [t('green_light')], [t('car', 5)]]) {
+    const out = crossingAdvice(x);
+    assert.ok(!/safe|green|wait|close|\d/i.test(out.replace('Listen for traffic before you cross.', '')));
+  }
 });
 test('commands for notes and crossing', () => {
   assert.equal(parseCommand('can I cross').type, 'cross');

@@ -23,11 +23,12 @@ export class NoteStore {
 }
 
 // "Can I cross?" / "Is the light green?" Honest and cautious. The app cannot reliably read traffic signals, so it never
-// reports a colour here and never says it is safe (Package A, 7 Nov). A close vehicle is still mentioned first.
+// reports a colour here and never says it is safe (Package A, 7 Nov).
+// It used to add "A vehicle is close. Wait." when a tracked vehicle was under 12 m away. That needed the unvalidated
+// distance estimate and was a crossing instruction, so it is switched off (product owner's decision, 1 Dec 2026). The
+// camera's view of vehicles is not used here at all until the hazard-logic change is evaluated. `tracks` is kept in the
+// signature so callers do not change.
 import { CROSSING_TEXT } from './safetext.js';
-const MOVING = new Set(['car', 'truck', 'bus', 'motorcycle', 'bicycle', 'tricycle']);
-export function crossingAdvice(tracks) {
-  const seen = (tracks || []).filter((t) => (t.hits ?? 2) >= 2);
-  const vehicle = seen.find((t) => MOVING.has(t.name) && (t.dist == null || t.dist < 12));
-  return vehicle ? `A vehicle is close. Wait. ${CROSSING_TEXT}` : CROSSING_TEXT;
+export function crossingAdvice(_tracks) {
+  return CROSSING_TEXT;
 }

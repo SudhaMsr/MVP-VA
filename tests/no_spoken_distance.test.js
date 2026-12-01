@@ -129,3 +129,9 @@ test('the three speech modules do not use the distance wording helper any more (
     assert.doesNotMatch(src, /nearDistance|roundDistance|\bmph\b/, `${f} must not word distances or speeds`);
   }
 });
+
+test('the crossing answer does not read the camera tracks (no distance-based vehicle line, no "Wait")', () => {
+  const src = readFileSync(new URL('../docs/js/notes.js', import.meta.url), 'utf8');
+  const body = src.slice(src.indexOf('export function crossingAdvice'));
+  assert.doesNotMatch(body, /\.dist\b|\.speed\b|MOVING|Wait|is close/, 'crossingAdvice must not use distance, speed or a vehicle line');
+});
