@@ -88,7 +88,9 @@ reason each new class was added, is `tools/phase5/label_map.json`.
 | rod5 | 43 | rod4b plus `step` (id 42: one entrance or threshold step, not a kerb and not stairs; Zenodo Accessibility Barriers, CC BY 4.0). Training not finished. Not in the app. |
 | rod6 | not defined | Only decisions exist (more Open Images car, bus and motorcycle pictures). No class list or code yet. |
 
-Gates before any model goes in the app: G1 = no old class loses more than 2 AP50 points on the Phase 2 val set (Person, Car, Truck, Bus,
+Acceptance rules for rod5 were written down before its results were read: `tools/phase5/ACCEPTANCE_CRITERIA.md`. Direction, phases and open risks: `ARCHITECTURE.md`; device measurements: `BENCHMARK_METHOD.md`; running record: `IMPLEMENTATION_REPORT.md`.
+
+Gates before any model goes in the app (summary, the criteria file is the full rule): G1 = no old class loses more than 2 AP50 points on the Phase 2 val set (Person, Car, Truck, Bus,
 Motorcycle, Bike: 1; classes with at least 30 val boxes); G2 = new classes precision at least 0.9 and recall at least 0.6 on held-out data;
 then a phone speed test, recorded walks and blind testers. New classes are logged, never spoken, until walks show they are right.
 All training data lives in private Kaggle datasets (account `sudharanimsr`); `tools/phase5/` has the builder, the 416 px pack, pseudo-labels

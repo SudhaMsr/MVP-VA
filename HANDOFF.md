@@ -609,7 +609,7 @@ uncommitted, on a local `fix/ios-safari` folder; its files were copied unchanged
   stage 2 stopped at epoch 15 of 35 (val mAP50 about 0.374 over 43 classes) when Colab's free GPU limit hit. Checkpoints are only on the user's
   Google Drive (`My Drive/va_rod5/s2/weights/`), not in Kaggle or git. The user then chose to ignore Colab and train everything in Kaggle.
 - **Kaggle state:** quota reset by 1 Dec (0:00 of 30 h used). A new notebook `notebook2b6e0f3026` has the 3 datasets attached; Internet is on.
-  No cell has been run. The older notebook "VA P5 06 rod3 training 40 classes" was edited by another session on 24 Nov (Open Images fetch) and
+  **Update, 1 Dec 2026 about 13:56 UTC:** the run started (Version 1, GPU T4 x2, script pinned to commit e41cb37; about 4.5 min per stage 1 epoch). The acceptance criteria were committed before any result was read: `tools/phase5/ACCEPTANCE_CRITERIA.md`; plan and decisions: `ARCHITECTURE.md`, `BENCHMARK_METHOD.md`, `IMPLEMENTATION_REPORT.md`. The older notebook "VA P5 06 rod3 training 40 classes" was edited by another session on 24 Nov (Open Images fetch) and
   was left alone. A from-scratch run is about 45 epochs, roughly 8 h on a T4 (Colab T4 was about 10.5 min per epoch); use Save Version so it
   runs in the background.
 - **Not done:** rod5 not trained, G1/G2 not run, no ONNX, nothing in the app. App work after the gates: add `step` to `docs/js/config.js`,
