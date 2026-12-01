@@ -157,6 +157,8 @@ The model goes into the app only after each gate passes, in this order:
 
 If a gate fails, the current model stays in the app. The banned-phrase list does not change.
 
+**Superseded for rod5 (1 Dec 2026):** the committed `tools/phase5/ACCEPTANCE_CRITERIA.md` is the rule for rod5. It differs from the table above in three ways: the Bristol clause of G1 is not applied as a gate (Bristol labels are pre-labels, not ground truth); the G2 numbers are provisional targets with minimum sample rules; G3 phone speed is reported as a trade-off and is not an automatic gate.
+
 ## 8. Safety, ethics and regulation
 
 - **Wording.** Keep the safety rules: never imply something is safe, say what the app cannot see, keep using a cane or guide dog.
