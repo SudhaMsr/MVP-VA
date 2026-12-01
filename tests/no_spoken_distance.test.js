@@ -130,8 +130,16 @@ test('the three speech modules do not use the distance wording helper any more (
   }
 });
 
-test('the crossing answer does not read the camera tracks (no distance-based vehicle line, no "Wait")', () => {
-  const src = readFileSync(new URL('../docs/js/notes.js', import.meta.url), 'utf8');
-  const body = src.slice(src.indexOf('export function crossingAdvice'));
-  assert.doesNotMatch(body, /\.dist\b|\.speed\b|MOVING|Wait|is close/, 'crossingAdvice must not use distance, speed or a vehicle line');
+test('no crossing instruction is built from the camera tracks (structural guard, 1 Dec 2026)', () => {
+  const app = readFileSync(new URL('../docs/js/app.js', import.meta.url), 'utf8');
+  const line = (app.split('\n').find((l) => l.includes("case 'cross':")) || '').split('//')[0]; // code only, not the comment
+  assert.ok(line, "the 'cross' command case exists");
+  assert.match(line, /say\(CROSSING_TEXT, 'status'\)/);
+  assert.doesNotMatch(line, /scene|tracks|\.dist\b|\.speed\b/, 'the crossing answer must not read the scene');
+  const notes = readFileSync(new URL('../docs/js/notes.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(notes, /crossingAdvice|CROSSING_TEXT/, 'no track-reading crossing helper may come back in notes.js');
+  // The only other crossing text comes from route steps (map data), never from tracks.
+  const nav = readFileSync(new URL('../docs/js/nav.js', import.meta.url), 'utf8');
+  const fn = nav.slice(nav.indexOf('_crossing(step)'), nav.indexOf('_crossing(step)') + 400);
+  assert.doesNotMatch(fn, /tracks|\.dist\b|\.speed\b|scene/);
 });

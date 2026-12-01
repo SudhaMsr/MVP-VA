@@ -14,7 +14,7 @@ import { CameraWatch, frameStats, greyFromVideo } from './camcheck.js';
 import { warmModel } from './modelcache.js';
 import { CloudListener } from './cloudstt.js';
 import { DepthLane } from './depth.js';
-import { NoteStore, crossingAdvice } from './notes.js';
+import { NoteStore } from './notes.js';
 import { reverseLookup, describePlace, PlaceStore, normaliseName } from './places.js';
 import { BatteryWatch } from './battery.js';
 import { Speaker, stepRate, RATES } from './speech.js';
@@ -1215,7 +1215,7 @@ function handleTranscript(text) {
     case 'nearby': nearbyNow(cmd.arg || null); break;
     case 'whereami': whereAmI(); break;
     case 'save': savePlace(cmd.arg); break;
-    case 'cross': say(state.running && state.scene ? crossingAdvice(state.scene.tracks) : CROSSING_TEXT, 'status'); break; // never a colour, never "safe"
+    case 'cross': say(CROSSING_TEXT, 'status'); break; // a fixed sentence: never a colour, never "safe", and nothing from the camera tracks (1 Dec 2026)
     case 'limits': say(LIMITS_TEXT, 'status'); state.lastSpoken = LIMITS_TEXT; break;
     case 'calibrate': calibrate(); break;
     case 'privacy': say(PRIVACY_TEXT, 'status'); state.lastSpoken = PRIVACY_TEXT; break;

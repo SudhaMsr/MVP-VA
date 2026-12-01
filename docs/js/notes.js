@@ -21,14 +21,3 @@ export class NoteStore {
   }
   clear() { this.mem = []; try { if (this.storage) this.storage.removeItem(this.key); } catch (_) { /* ignore */ } }
 }
-
-// "Can I cross?" / "Is the light green?" Honest and cautious. The app cannot reliably read traffic signals, so it never
-// reports a colour here and never says it is safe (Package A, 7 Nov).
-// It used to add "A vehicle is close. Wait." when a tracked vehicle was under 12 m away. That needed the unvalidated
-// distance estimate and was a crossing instruction, so it is switched off (product owner's decision, 1 Dec 2026). The
-// camera's view of vehicles is not used here at all until the hazard-logic change is evaluated. `tracks` is kept in the
-// signature so callers do not change.
-import { CROSSING_TEXT } from './safetext.js';
-export function crossingAdvice(_tracks) {
-  return CROSSING_TEXT;
-}
