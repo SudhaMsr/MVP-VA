@@ -593,3 +593,28 @@ uncommitted, on a local `fix/ios-safari` folder; its files were copied unchanged
   weak classes, never "safe" or "clear"), once rod4b_416.onnx is supplied from the dataset page.
 - Licences: Vistas is CC BY-NC-SA plus Mapillary Research (non-commercial, fine for a free research MVP, not for selling);
   SANPO CC BY 4.0 (test only); Outdoor Navigation CC BY 4.0.
+
+## Phase 5 rod5 training: status on 1 Dec 2026 (branch phase5-merge, last commit e41cb37)
+- **rod5 = 43 classes** (rod4b's 42 plus `step`, id 42), 416 px, from `rod2_best.pt`. Class list: `tools/phase5/label_map.json`.
+  **rod6 is not defined anywhere** (the user's 24 Nov decisions: fetch Open Images car data with `fetch_openimages.py`, add the
+  `open-images-bus-motorcycle` dataset, waive Chair in G1, test G2 on each source's held-out split, keep stair up/down direction).
+  Ask the user whether the next run is rod5 or rod6 before spending GPU hours.
+- **Data:** private Kaggle dataset `sudharanimsr/phase5-trainset-416-v1` (version 2): one file `p5_416.dat` (4.19 GB, a tar named .dat so
+  Kaggle does not unpack it into about 205,000 small files), all train/val/test pictures resized to 416 px (long side) with labels; originals are
+  untouched. Also `rod2-phase2-best-pt` (`rod2_best.pt`) and `sanpo-test-boxes-phase5-v2`.
+- **Recipe** (`tools/phase5/train_rod3.py`, one line in a Kaggle notebook with `MODEL_NAME='rod5'`): unpack the pack, add rod2 pseudo-labels
+  (`pseudo_label.py`), repeat Bus x2, stage 1 (freeze=10, lr0=0.002, 10 epochs, batch 64), stage 2 (AdamW, lr0=0.0005, 35 epochs, patience 10),
+  then G1 (`baseline_eval.py`), the SANPO score and ONNX export (opset 12). Stages write `<name>.done` and resume from `last.pt`.
+- **What happened:** the 19 Nov Kaggle GPU quota ran out, so the run moved to Google Colab (`tools/phase5/colab_setup.py`). Stage 1 finished;
+  stage 2 stopped at epoch 15 of 35 (val mAP50 about 0.374 over 43 classes) when Colab's free GPU limit hit. Checkpoints are only on the user's
+  Google Drive (`My Drive/va_rod5/s2/weights/`), not in Kaggle or git. The user then chose to ignore Colab and train everything in Kaggle.
+- **Kaggle state:** quota reset by 1 Dec (0:00 of 30 h used). A new notebook `notebook2b6e0f3026` has the 3 datasets attached; Internet is on.
+  No cell has been run. The older notebook "VA P5 06 rod3 training 40 classes" was edited by another session on 24 Nov (Open Images fetch) and
+  was left alone. A from-scratch run is about 45 epochs, roughly 8 h on a T4 (Colab T4 was about 10.5 min per epoch); use Save Version so it
+  runs in the background.
+- **Not done:** rod5 not trained, G1/G2 not run, no ONNX, nothing in the app. App work after the gates: add `step` to `docs/js/config.js`,
+  `?slow=rod5` in `pickSecondary`, tests, `python3 tools/stamp.py`; `step` stays log-only until walks.
+- **Known risks:** `step` scores may be optimistic (Zenodo split is per photo); six classes have no train boxes (Building, Road, Traffic Cone,
+  Teraffic Barrel, Electrical Box, pavement_crack); red and green lights have no new data; Vistas data is non-commercial (remove before any
+  commercial release); a Kaggle API token was pasted in chat on 19 Nov and must be expired.
+- **Open pull request:** #54 Ask Gemini fallback (`feat/gemini-assistant`), not merged.

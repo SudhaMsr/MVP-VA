@@ -61,7 +61,7 @@ A voice-first walking companion for blind and low-vision people. It uses the pho
 See `RESEARCH.md` for the 12 reference videos, their links, and what we learned from each.
 
 ## Not in the MVP
-Accounts, payments, kerb and steps detection (needs footage and training), more object classes (a pretrained COCO lane is planned), iPhone, spatial audio.
+Accounts, payments, spatial audio. Kerb, dropped-kerb, pothole and `step` detection and more object classes are trained into test models (rod4b, rod5) but are NOT in the default app yet: see "Models in progress (Phase 5)" below. The Ask Gemini fallback is an open pull request (#54), not in the app. iPhone Safari support is built but has not been tried on a real iPhone.
 
 ## Runtime
 The detection runtime (onnxruntime-web 1.17.3) is served from `docs/vendor/ort`, so the app does not depend on a CDN (the CDN is only a fallback). Licence: MIT.
@@ -76,6 +76,23 @@ Poco M2 Pro (Android, Chrome).
 - **Test-only:** `depth_s_q.onnx` (Depth Anything V2 Small) runs behind `?depth=1` to measure phone speed; it never speaks and is not part of the normal app.
 - Dataset source and licence: _to be added._
 - Original weights are in `weights/`. ONNX files for the browser are in `docs/models/`.
+
+## Models in progress (Phase 5)
+One merged YOLOv8n model at 416 px that keeps rod2's 30 classes (ids 0-29, same order) and adds new ones. The full class list, with the
+reason each new class was added, is `tools/phase5/label_map.json`.
+
+| Model | Classes | Status (1 Dec 2026) |
+|---|---|---|
+| rod2 | 30 | In the live app (slow lane). |
+| rod4b | 42 | Test link only (`?slow=rod4`). Adds kerb, kerb_drop, dropped_kerb, pothole, pavement_crack, e_scooter, construction_barrier, tactile_paving, ped_signal, a_board, sidewalk, zebra_crossing. Passes gate G1. Not in the default app. |
+| rod5 | 43 | rod4b plus `step` (id 42: one entrance or threshold step, not a kerb and not stairs; Zenodo Accessibility Barriers, CC BY 4.0). Training not finished. Not in the app. |
+| rod6 | not defined | Only decisions exist (more Open Images car, bus and motorcycle pictures). No class list or code yet. |
+
+Gates before any model goes in the app: G1 = no old class loses more than 2 AP50 points on the Phase 2 val set (Person, Car, Truck, Bus,
+Motorcycle, Bike: 1; classes with at least 30 val boxes); G2 = new classes precision at least 0.9 and recall at least 0.6 on held-out data;
+then a phone speed test, recorded walks and blind testers. New classes are logged, never spoken, until walks show they are right.
+All training data lives in private Kaggle datasets (account `sudharanimsr`); `tools/phase5/` has the builder, the 416 px pack, pseudo-labels
+and `train_rod3.py` (also used for rod5). The state of the run is in `HANDOFF.md`.
 
 ## How to try it
 The app is a web page in `docs/`, published with GitHub Pages at https://sudhamsr.github.io/MVP-VA/ (turn on once: Settings > Pages > Deploy from a branch > `main` / `docs`).
