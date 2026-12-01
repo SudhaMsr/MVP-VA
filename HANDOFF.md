@@ -68,6 +68,11 @@ Paste this at the start of a new chat, together with the repo link.
 - GitHub Pages and Chrome cache old files for several minutes. Add `?v=N` to the address to force a refresh.
 - The sandbox has no PyPI, npm or CDN access, but GitHub works.
 
+## Spoken distances removed (1 Dec 2026, branch fix/no-spoken-distance)
+
+Product owner's decision: nothing spoken from the camera picture names a distance, steps, a speed, or "close" (the box-size and floor estimates are not validated). Changed: `alerts.js` (approaching, parked, person, dog, stairs, manhole, obstacles, hydrant, crowd lines), `trustcheck.js` ("why did you say that?"), `describe.js` ("what is in front of me", "is there a ..."). The estimates are kept in the alert objects for the decision rules and logged by `alertDistanceRecord` (`floordist.js`) with `validated: false`. Route and place distances (map data) are unchanged. 14 older tests changed only in their expected wording; the same alerts fire with the same priorities. 8 new tests in `tests/no_spoken_distance.test.js`. 374 tests pass.
+Still true, and open: (1) the vehicle, person and free-space rules still DECIDE using the unvalidated distance and speed; (2) "No clear way. Stop." is an instruction driven by that estimate; (3) "what is in front of me" still orders items nearest first by the estimate. See `ARCHITECTURE.md`, section 7.
+
 ## Added after the video research
 - Walking corridor filter, free-space hints ("Clearer on the left."), vibration for urgent alerts (voice: "vibration on/off"), route recording ("record this route as X", "stop recording", "follow route X", "take me back along route X"), and "what is around me" now opens with path status.
 - Overwhelm audit (busy street, 2 min simulation): quiet 8 alerts, normal 17, detailed 18; navigation start message shortened to destination, distance, time, first step.

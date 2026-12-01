@@ -50,7 +50,7 @@ test('clear ahead is said once after a blocked warning, not before', () => {
 test('the alert names the obstacle and says which side is clearer, in one sentence', () => {
   const eng = new AlertEngine(); let a = null;
   for (let t = 0; t < 600 && !a; t += 50) a = eng.next([T('person', 2, 235, 330)], W, H, t);
-  assert.match(a.text, /^Person, (ahead|left), about 2 metres\. Clearer on the right\.$/);
+  assert.match(a.text, /^Person, (ahead|left)\. Clearer on the right\.$/);
 });
 
 test('a person far off to the side adds no steering advice', () => {

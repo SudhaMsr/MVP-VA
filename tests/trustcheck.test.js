@@ -23,12 +23,13 @@ test('a real vehicle alert from the engine is explained with what was seen', () 
   const a = e.next([car], W, H, 1000);
   assert.ok(a && a.urgent, JSON.stringify(a));
   const why = explainAlert(a);
-  assert.match(why, /I saw a car straight ahead, about \d+ steps, coming towards you at about 20 miles an hour/);
+  assert.match(why, /I saw a car straight ahead, coming towards you\./);
+  assert.doesNotMatch(why, /\d|steps|miles|close/);
   assert.match(why, /fairly sure/);
 });
 
 test('crowd, stop and unsure cases are explained honestly', () => {
-  assert.match(explainAlert({ key: 'crowd', crowd: true, count: 4, d: 3, text: 'Busy ahead, people close.' }), /4 people close together.*did not say stop/);
+  assert.match(explainAlert({ key: 'crowd', crowd: true, count: 4, d: 3, text: 'Busy ahead, several people.' }), /4 people in your walking path.*did not say stop/);
   assert.match(explainAlert({ key: 'person:ahead', name: 'person', dir: 'ahead', d: 1, priority: 2, inPath: true, score: 0.5, text: 'Person, ahead, very close. No clear way. Stop.' }), /Both sides looked blocked.*not very sure/);
   assert.equal(explainAlert(null), 'I have not given a warning yet.');
 });

@@ -2,7 +2,6 @@
 // It is the on-demand partner of quiet mode: the app stays quiet, and the walker asks when they want more.
 // Honest by design: it only lists what the detector recognised, and says so when it sees nothing.
 import { directionOf } from './alerts.js';
-import { nearDistance } from './units.js';
 
 // name -> [singular, plural, article?]. Names are the detector's canonical class names.
 const NOUNS = {
@@ -65,7 +64,7 @@ export function describeScene(tracks, frameW, { minHits = 2, maxItems = 5, path 
     const phrases = items.map((g) => {
       const [one, many, mass] = NOUNS[g.name];
       const what = g.count > 1 ? `${g.count} ${many}` : mass === 'none' ? one : `${article(one)} ${one}`;
-      return g.d != null ? `${what}, ${nearDistance(g.d)}` : what;
+      return what; // no distance is spoken: the estimate is not validated (ARCHITECTURE.md, section 5)
     });
     const joined = phrases.length > 1 ? `${phrases.slice(0, -1).join('; ')}; and ${phrases.at(-1)}` : phrases[0];
     parts.push(`${lead}: ${joined}.`);
@@ -126,6 +125,6 @@ export function findObject(tracks, query, frameW, { minHits = 2, extra = [] } = 
   const n = NOUNS[t.name] ? NOUNS[t.name][0] : t.name.replace(/_/g, ' ');
   const where = dir === 'ahead' ? 'straight ahead' : `on your ${dir}`;
   const lead = NOUNS[t.name]?.[2] === 'none' ? cap(n) : `${cap(article(n))} ${n}`;
-  return `Yes. ${lead}, ${where}${t.dist != null ? `, ${nearDistance(t.dist)}` : ''}.`;
+  return `Yes. ${lead}, ${where}.`;
 }
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);

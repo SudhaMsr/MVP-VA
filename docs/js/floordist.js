@@ -56,3 +56,10 @@ export class PitchCalibrator {
   add(beta, now) { if (this.t0 != null && now - this.t0 <= this.ms) { const p = pitchFromBeta(beta); if (p != null) this.samples.push(p); } }
   done() { return this.samples.length >= 5 ? Math.round((this.samples.reduce((a, b) => a + b, 0) / this.samples.length) * 10) / 10 : null; }
 }
+
+// The developer-log record written for every spoken alert. The distances here are estimates that have NOT been validated
+// (ARCHITECTURE.md, section 5), so the record says so. They are never spoken. `used` says which estimate fed the alert rules.
+export function alertDistanceRecord({ text, name, box = null, floor = null, used = 'box', pitch = null }) {
+  const r2 = (v) => (v == null || Number.isNaN(v) ? null : +Number(v).toFixed(2));
+  return { text, name, box: r2(box), floor: r2(floor), used, pitch, validated: false, note: 'unvalidated estimate, not spoken' };
+}

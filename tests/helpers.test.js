@@ -92,13 +92,14 @@ test('journey times are rounded so they are easy to take in', () => {
   assert.equal(durationPhrase(7200), 'about 2 hours');
 });
 
-test('hazard alerts and navigation prompts speak in the chosen unit', () => {
+test('the chosen unit never reaches a camera alert (route prompts still use it)', () => {
   const idx = (n) => CLASSES.indexOf(n);
   const person = [{ id: 1, cls: idx('person'), name: 'person', hits: 5, dist: 2.1, speed: 0, box: { x1: 280, y1: 200, x2: 360, y2: 300 } }];
   const alert = () => new AlertEngine(CONFIG, 'normal').next(person, 640, 480, 0).text;
-  assert.match(alert(), /Person, ahead, about 2 yards\./);
-  setUnits('steps'); try { assert.match(alert(), /about 3 steps\./); } finally { setUnits('miles'); }
-  setUnits('metres'); try { assert.match(alert(), /about 2 metres\./); } finally { setUnits('miles'); }
+  const ok = (t) => { assert.match(t, /^Person, ahead\./); assert.doesNotMatch(t, /\d|yard|step|metre|close/); };
+  ok(alert());
+  setUnits('steps'); try { ok(alert()); } finally { setUnits('miles'); }
+  setUnits('metres'); try { ok(alert()); } finally { setUnits('miles'); }
 });
 
 test('units voice commands: miles, metres, steps', () => {
@@ -119,11 +120,12 @@ test('step length voice commands', () => {
 });
 
 // ---------------- what is in front of me ----------------
-test('scene description groups, orders by side and names distances', () => {
+test('scene description groups and orders by side, with no distances', () => {
   const s = describeScene([T('bus', 2, 280), T('person', 3, 290), T('person', 2.5, 300), T('person', 2, 500), T('ashcan', 1.2, 20)], W);
-  assert.match(s, /^Straight ahead: a bus, about 2 yards; and 2 people, about 3 yards\./);
-  assert.match(s, /On your left: a bin, very close\./);
-  assert.match(s, /On your right: a person, about 2 yards\./);
+  assert.match(s, /^Straight ahead: a bus; and 2 people\./);
+  assert.match(s, /On your left: a bin\./);
+  assert.match(s, /On your right: a person\./);
+  assert.doesNotMatch(s, /\d yards|steps|metres|very close/);
 });
 
 test('scene description is honest when nothing is recognised and ignores one-frame flickers', () => {
@@ -133,7 +135,7 @@ test('scene description is honest when nothing is recognised and ignores one-fra
   assert.equal(describeScene([T('sign', 3, 300), T('building', 9, 100)], W), NOTHING, 'things we do not describe are not described');
 });
 
-test('scene description keeps the risky things when there is a lot to say, and uses articles and steps', () => {
+test('scene description keeps the risky things when there is a lot to say, and uses articles, with no distances', () => {
   const many = [T('electrical_box', 2, 20), T('bench', 3, 30), T('pole', 4, 40), T('tree', 5, 50), T('chair', 6, 60), T('person', 2, 300), T('car', 9, 320)];
   const s = describeScene(many, W);
   assert.match(s, /a car/); assert.match(s, /a person/);
@@ -141,7 +143,7 @@ test('scene description keeps the risky things when there is a lot to say, and u
   assert.match(s, /There is more/);
   assert.match(describeScene([T('electrical_box', 2, 300)], W), /an electrical box/);
   assert.match(describeScene([T('stairs', null, 300)], W), /^Straight ahead: stairs\.$/);
-  setUnits('steps'); try { assert.match(describeScene([T('person', 2.1, 300)], W), /about 3 steps/); } finally { setUnits('miles'); }
+  setUnits('steps'); try { assert.equal(describeScene([T('person', 2.1, 300)], W), 'Straight ahead: a person.'); } finally { setUnits('miles'); }
 });
 
 test('describe voice commands, without stealing "what is this place" from reading', () => {
